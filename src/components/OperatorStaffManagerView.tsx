@@ -28,6 +28,10 @@ export function OperatorStaffManagerView({ currentAdminEmail }: OperatorStaffMan
   const [error, setError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
 
+  const filteredStaff = staffList.filter(
+    (item) => item.email.toLowerCase() !== BOOTSTRAPPED_ADMIN_EMAIL.toLowerCase()
+  );
+
   async function loadStaff() {
     setLoading(true);
     setError(null);
@@ -273,7 +277,7 @@ export function OperatorStaffManagerView({ currentAdminEmail }: OperatorStaffMan
               <h2 className="text-base font-bold text-[#111827]">Daftar Operator Terdaftar</h2>
             </div>
             <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-orange-50 text-[#C2410C] border border-orange-200">
-              {staffList.length + 1} Akun
+              {filteredStaff.length + 1} Akun
             </span>
           </div>
 
@@ -307,7 +311,7 @@ export function OperatorStaffManagerView({ currentAdminEmail }: OperatorStaffMan
                 </tr>
 
                 {/* Operator Whitelist Rows */}
-                {staffList.map((item) => (
+                {filteredStaff.map((item) => (
                   <tr key={item.email} className="hover:bg-slate-50/60">
                     <td className="py-3.5 px-4">
                       <p className="font-semibold text-[#111827]">{item.email}</p>
@@ -341,7 +345,7 @@ export function OperatorStaffManagerView({ currentAdminEmail }: OperatorStaffMan
                   </tr>
                 ))}
 
-                {staffList.length === 0 && !loading && (
+                {filteredStaff.length === 0 && !loading && (
                   <tr>
                     <td colSpan={4} className="py-6 text-center text-xs text-slate-500">
                       Belum ada operator tambahan yang didaftarkan. Masukkan email di form sebelah kiri untuk menambahkan.
