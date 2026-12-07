@@ -483,8 +483,8 @@ export async function fetchTariffs(all = false): Promise<ServiceTariff[]> {
     let snap = await getDocs(q);
 
     if (snap.empty) {
-      const allCheck = all ? snap : await getDocs(query(tariffsCol, where('isActive', '==', true)));
-      if (allCheck.empty) {
+      const seedCheck = await getDoc(doc(db, 'tariffs', 'cetak-bw-a4'));
+      if (!seedCheck.exists()) {
         await ensureCanonicalDefaultTariffs();
         snap = await getDocs(q);
       }
@@ -833,7 +833,7 @@ export async function uploadTransferProof(trackingCode: string, file: File): Pro
 export async function resolveOperatorFromFirebaseUser(
   user: User | null
 ): Promise<OperatorUser | null> {
-  if (!user || !user.emailVerified) return null;
+  if (!user) return null;
 
   if (user.email && user.email.toLowerCase() === BOOTSTRAPPED_ADMIN_EMAIL.toLowerCase()) {
     return {
@@ -843,6 +843,8 @@ export async function resolveOperatorFromFirebaseUser(
       role: 'owner',
     };
   }
+
+  if (!user.emailVerified) return null;
 
   try {
     const opSnap = await getDoc(doc(db, 'operators', user.uid));
@@ -1156,6 +1158,15 @@ export async function updateServiceTariff(
   }
 }
 
+export async function deleteServiceTariff(id: string): Promise<ServiceTariff[]> {
+  try {
+    await deleteDoc(doc(db, 'tariffs', id));
+    return await fetchTariffs(true);
+  } catch (err) {
+    handleFirestoreError(err, OperationType.DELETE, `tariffs/${id}`);
+  }
+}
+
 export async function fetchOperatorWhitelist(): Promise<OperatorWhitelistItem[]> {
   try {
     const snap = await getDocs(query(collection(db, 'operator_whitelist'), orderBy('createdAt', 'desc')));
@@ -1180,9 +1191,16 @@ export async function addOperatorEmails(
   if (entries.length === 0) return await fetchOperatorWhitelist();
 
   const batch = writeBatch(db);
+  let validCount = 0;
   for (const entry of entries) {
     const cleanEmail = entry.email.trim().toLowerCase();
-    if (!cleanEmail || !cleanEmail.includes('@')) continue;
+    if (
+      !cleanEmail ||
+      !cleanEmail.includes('@') ||
+      cleanEmail === BOOTSTRAPPED_ADMIN_EMAIL.toLowerCase()
+    ) {
+      continue;
+    }
     const ref = doc(db, 'operator_whitelist', cleanEmail);
     const cleanName = (entry.name?.trim() || cleanEmail.split('@')[0] || 'Petugas Gerai').slice(0, 100);
     batch.set(ref, {
@@ -1191,7 +1209,10 @@ export async function addOperatorEmails(
       role: entry.role || 'operator',
       createdAt: serverTimestamp(),
     });
+    validCount += 1;
   }
+
+  if (validCount === 0) return await fetchOperatorWhitelist();
 
   try {
     await batch.commit();

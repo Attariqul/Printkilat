@@ -117,6 +117,10 @@ export function OperatorOrderDetailView({
       onOrderUpdated(updated);
       setFeedback(`Status diperbarui menjadi ${getStatusLabel(updated.status)}.`);
     } catch (err) {
+      if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+        onSessionExpired();
+        return;
+      }
       setError(formatReadableError(err, 'Gagal memperbarui status.'));
     } finally {
       setSavingStatus(false);
@@ -139,6 +143,10 @@ export function OperatorOrderDetailView({
       onOrderUpdated(updated);
       setFeedback('Pesanan ditolak dan alasan telah dicatat.');
     } catch (err) {
+      if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+        onSessionExpired();
+        return;
+      }
       setError(formatReadableError(err, 'Gagal menolak pesanan.'));
     } finally {
       setSavingStatus(false);

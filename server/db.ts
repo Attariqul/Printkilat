@@ -114,7 +114,7 @@ function initSchema(db: DatabaseSync): void {
     CREATE TABLE IF NOT EXISTS payment_records (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       order_id INTEGER NOT NULL UNIQUE REFERENCES orders(id) ON DELETE CASCADE,
-      method TEXT NOT NULL CHECK (method IN ('cash', 'transfer')),
+      method TEXT NOT NULL CHECK (method IN ('cash', 'qr', 'transfer')),
       status TEXT NOT NULL CHECK (status IN ('unpaid', 'pending_verification', 'paid')),
       proof_stored_name TEXT,
       proof_original_name TEXT,

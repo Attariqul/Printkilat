@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { CheckCircle2, Plus } from 'lucide-react';
+import { CheckCircle2, Plus, Trash2 } from 'lucide-react';
 import {
   formatRupiah,
   type ColorMode,
@@ -7,7 +7,12 @@ import {
   type ServiceTariff,
   type TariffCategory,
 } from '../shared/printLogic';
-import { createServiceTariff, formatReadableError, updateServiceTariff } from '../utils/api';
+import {
+  createServiceTariff,
+  deleteServiceTariff,
+  formatReadableError,
+  updateServiceTariff,
+} from '../utils/api';
 
 interface OperatorTariffManagerViewProps {
   tariffs: ServiceTariff[];
@@ -29,8 +34,11 @@ export function OperatorTariffManagerView({
   const [isActive, setIsActive] = useState<boolean>(initialSelected?.isActive ?? true);
 
   const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
+
+  const selectedTariff = editingId === 'new' ? undefined : tariffs.find((t) => t.id === editingId);
 
   function selectTariff(tariff: ServiceTariff) {
     setEditingId(tariff.id);
@@ -103,6 +111,37 @@ export function OperatorTariffManagerView({
     }
   }
 
+  async function handleDeleteTariff() {
+    if (!selectedTariff) return;
+
+    if (
+      !window.confirm(
+        `Yakin ingin menghapus layanan "${selectedTariff.name}"? Pesanan yang sudah masuk tetap aman, namun layanan ini tidak lagi muncul untuk pesanan baru.`
+      )
+    ) {
+      return;
+    }
+
+    const deletedName = selectedTariff.name;
+    setError(null);
+    setFeedback(null);
+    setDeleting(true);
+    try {
+      const updatedList = await deleteServiceTariff(selectedTariff.id);
+      onTariffsUpdated(updatedList);
+      if (updatedList.length > 0) {
+        selectTariff(updatedList[0]);
+      } else {
+        startNewTariff();
+      }
+      setFeedback(`Layanan "${deletedName}" berhasil dihapus.`);
+    } catch (err) {
+      setError(formatReadableError(err, 'Gagal menghapus layanan tarif.'));
+    } finally {
+      setDeleting(false);
+    }
+  }
+
   return (
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -115,14 +154,31 @@ export function OperatorTariffManagerView({
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={startNewTariff}
-          className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#EA580C] hover:bg-[#C2410C] text-white text-sm font-semibold inline-flex items-center gap-2 self-start sm:self-center whitespace-nowrap shrink-0 transition-colors cursor-pointer"
-        >
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          <span>Tambah layanan</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-center">
+          <button
+            type="button"
+            disabled={!selectedTariff || deleting || saving}
+            onClick={() => void handleDeleteTariff()}
+            title={
+              selectedTariff
+                ? `Hapus layanan "${selectedTariff.name}"`
+                : 'Pilih layanan dari tabel terlebih dahulu untuk menghapus'
+            }
+            className="min-h-[44px] px-4 py-2.5 rounded-xl border border-red-200 bg-white hover:bg-red-50 text-red-700 text-sm font-semibold inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+          >
+            <Trash2 className="h-4 w-4" aria-hidden="true" />
+            <span>{deleting ? 'Menghapus...' : 'Hapus layanan'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={startNewTariff}
+            className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#EA580C] hover:bg-[#C2410C] text-white text-sm font-semibold inline-flex items-center gap-2 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            <span>Tambah layanan</span>
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -293,7 +349,7 @@ export function OperatorTariffManagerView({
 
             <button
               type="submit"
-              disabled={saving}
+              disabled={saving || deleting}
               className="w-full min-h-[46px] px-5 py-2.5 rounded-xl bg-[#EA580C] hover:bg-[#C2410C] text-white font-semibold text-sm transition-colors disabled:opacity-60 cursor-pointer"
             >
               {saving ? 'Menyimpan...' : editingId === 'new' ? 'Tambah layanan' : 'Simpan perubahan'}
