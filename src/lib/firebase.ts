@@ -3,7 +3,7 @@ import { getAuth, GoogleAuthProvider } from 'firebase/auth';
 import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 
-export const BOOTSTRAPPED_ADMIN_EMAIL = 'asuikontol48@gmail.com';
+export const BOOTSTRAPPED_ADMIN_EMAIL = 'nerium4848@gmail.com';
 
 const app = initializeApp(firebaseConfig);
 
