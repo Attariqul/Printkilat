@@ -1,0 +1,6 @@
+{
+  "firestore": {
+    "database": "ai-studio-printkilat-74f383d3-d6d2-43ac-89d9-556ca64ef087",
+    "rules": "firestore.rules"
+  }
+}
