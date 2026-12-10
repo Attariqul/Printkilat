@@ -4,6 +4,18 @@ import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 
 export const BOOTSTRAPPED_ADMIN_EMAIL = 'nerium4848@gmail.com';
+export const BOOTSTRAPPED_ADMIN_EMAILS = [
+  BOOTSTRAPPED_ADMIN_EMAIL,
+  'asuikontol48@gmail.com',
+] as const;
+
+export function isBootstrappedAdminEmail(email?: string | null): boolean {
+  if (!email) return false;
+  const normalized = email.trim().toLowerCase();
+  return BOOTSTRAPPED_ADMIN_EMAILS.some(
+    (adminEmail) => adminEmail.toLowerCase() === normalized
+  );
+}
 
 const app = initializeApp(firebaseConfig);
 

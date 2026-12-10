@@ -23,6 +23,7 @@ import {
   db,
   googleAuthProvider,
   handleFirestoreError,
+  isBootstrappedAdminEmail,
   OperationType,
 } from '../lib/firebase';
 import {
@@ -835,10 +836,10 @@ export async function resolveOperatorFromFirebaseUser(
 ): Promise<OperatorUser | null> {
   if (!user) return null;
 
-  if (user.email && user.email.toLowerCase() === BOOTSTRAPPED_ADMIN_EMAIL.toLowerCase()) {
+  if (isBootstrappedAdminEmail(user.email)) {
     return {
       id: user.uid,
-      email: user.email,
+      email: BOOTSTRAPPED_ADMIN_EMAIL,
       name: user.displayName || 'Admin PrintKilat',
       role: 'owner',
     };
@@ -1197,7 +1198,7 @@ export async function addOperatorEmails(
     if (
       !cleanEmail ||
       !cleanEmail.includes('@') ||
-      cleanEmail === BOOTSTRAPPED_ADMIN_EMAIL.toLowerCase()
+      isBootstrappedAdminEmail(cleanEmail)
     ) {
       continue;
     }

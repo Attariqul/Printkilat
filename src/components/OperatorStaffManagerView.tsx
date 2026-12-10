@@ -7,7 +7,7 @@ import {
   formatReadableError,
   type OperatorWhitelistItem,
 } from '../utils/api';
-import { BOOTSTRAPPED_ADMIN_EMAIL } from '../lib/firebase';
+import { BOOTSTRAPPED_ADMIN_EMAIL, isBootstrappedAdminEmail } from '../lib/firebase';
 
 interface OperatorStaffManagerViewProps {
   currentAdminEmail?: string;
@@ -29,7 +29,7 @@ export function OperatorStaffManagerView({ currentAdminEmail }: OperatorStaffMan
   const [feedback, setFeedback] = useState<string | null>(null);
 
   const filteredStaff = staffList.filter(
-    (item) => item.email.toLowerCase() !== BOOTSTRAPPED_ADMIN_EMAIL.toLowerCase()
+    (item) => !isBootstrappedAdminEmail(item.email)
   );
 
   async function loadStaff() {
@@ -108,7 +108,7 @@ export function OperatorStaffManagerView({ currentAdminEmail }: OperatorStaffMan
   }
 
   async function handleDelete(email: string) {
-    if (email.toLowerCase() === BOOTSTRAPPED_ADMIN_EMAIL.toLowerCase()) {
+    if (isBootstrappedAdminEmail(email)) {
       setError('Akun superadmin utama tidak dapat dihapus.');
       return;
     }
