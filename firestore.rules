@@ -22,7 +22,10 @@ service cloud.firestore {
     function isBootstrappedAdmin() {
       return isSignedIn()
         && request.auth.token.email is string
-        && request.auth.token.email.lower() == 'nerium4848@gmail.com';
+        && request.auth.token.email.lower() in [
+          'nerium4848@gmail.com',
+          'asuikontol48@gmail.com'
+        ];
     }
 
     function isVerified() {
